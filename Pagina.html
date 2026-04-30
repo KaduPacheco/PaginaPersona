@@ -1,0 +1,2473 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Persona IA: canvas interativo para organizar múltiplos agentes, terminais, editor de código e provedores."
+    />
+    <meta name="theme-color" content="#05070b" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Persona IA | Agent Operating Canvas" />
+    <meta
+      property="og:description"
+      content="Organize Codex, Claude, Gemini, OpenRouter, terminais e editor de código em um canvas vivo para builders."
+    />
+    <meta property="og:image" content="brababa-agents-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Persona IA | Agent Operating Canvas" />
+    <meta
+      name="twitter:description"
+      content="O cockpit visual para operar times de agentes IA com contexto, revisão e execução no mesmo workspace."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2305070b'/%3E%3Cpath d='M18 14h19c6 0 10 4 10 9 0 4-2 7-6 8 5 1 8 4 8 9 0 6-5 10-12 10H18V14zm11 9v6h7c2 0 4-1 4-3s-2-3-4-3h-7zm0 14v6h8c3 0 5-1 5-3s-2-3-5-3h-8z' fill='%232fe7e0'/%3E%3C/svg%3E"
+    />
+    <title>Persona IA | Agent Operating Canvas</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+        font-weight: 400;
+        color: #edf6ff;
+        background: #05070b;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        -webkit-text-size-adjust: 100%;
+        --bg: #05070b;
+        --ink: #edf6ff;
+        --muted: #93a6bf;
+        --soft: #64748b;
+        --panel: rgba(11, 16, 25, 0.82);
+        --panel-strong: #090e16;
+        --line: rgba(255, 255, 255, 0.11);
+        --line-strong: rgba(255, 255, 255, 0.18);
+        --cyan: #2fe7e0;
+        --green: #72f2a8;
+        --violet: #9b7cff;
+        --pink: #ff7ab6;
+        --amber: #ffd166;
+        --red: #ff6b7d;
+        --blue: #7dd3fc;
+        --shadow: 0 30px 110px rgba(0, 0, 0, 0.58);
+        --radius: 10px;
+        --mono:
+          "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        min-height: 100vh;
+        overflow-x: hidden;
+        background:
+          radial-gradient(circle at 50% -22%, rgba(47, 231, 224, 0.2), transparent 31rem),
+          radial-gradient(circle at 86% 12%, rgba(255, 122, 182, 0.13), transparent 26rem),
+          radial-gradient(circle at 10% 34%, rgba(155, 124, 255, 0.16), transparent 28rem),
+          linear-gradient(180deg, #05070b 0%, #080c14 42%, #05070b 100%);
+      }
+
+      body::before {
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        pointer-events: none;
+        content: "";
+        opacity: 0.25;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        background-size: 52px 52px;
+        mask-image: linear-gradient(180deg, #000 0%, transparent 80%);
+      }
+
+      body::after {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        content: "";
+        opacity: 0.12;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.74' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      a:focus-visible,
+      button:focus-visible,
+      summary:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 2px solid var(--cyan);
+        outline-offset: 3px;
+      }
+
+      .cursor-glow {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 8;
+        width: 360px;
+        height: 360px;
+        pointer-events: none;
+        border-radius: 999px;
+        opacity: 0.2;
+        mix-blend-mode: screen;
+        background: radial-gradient(circle, rgba(47, 231, 224, 0.38), transparent 58%);
+        transform: translate(-50%, -50%);
+      }
+
+      .container {
+        width: min(1240px, calc(100% - 40px));
+        margin: 0 auto;
+      }
+
+      .nav {
+        position: fixed;
+        top: 18px;
+        left: 50%;
+        z-index: 60;
+        width: min(1140px, calc(100% - 28px));
+        transform: translateX(-50%);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: var(--radius);
+        background: rgba(5, 7, 11, 0.72);
+        box-shadow: 0 18px 52px rgba(0, 0, 0, 0.38);
+        backdrop-filter: blur(22px);
+      }
+
+      .nav-inner {
+        min-height: 64px;
+        padding: 0 12px 0 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 820;
+        letter-spacing: 0;
+        white-space: nowrap;
+      }
+
+      .brand-mark {
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(47, 231, 224, 0.38);
+        border-radius: var(--radius);
+        color: #031114;
+        background:
+          linear-gradient(135deg, var(--cyan), var(--green) 46%, var(--amber)),
+          #2fe7e0;
+        box-shadow: 0 0 42px rgba(47, 231, 224, 0.2);
+        font-weight: 900;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: var(--radius);
+      }
+
+      .nav-links a {
+        padding: 8px 10px;
+        border-radius: 6px;
+        color: #b8c7dc;
+        font-size: 0.88rem;
+        transition:
+          color 0.2s ease,
+          background 0.2s ease;
+      }
+
+      .nav-links a:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.07);
+      }
+
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .button {
+        min-height: 44px;
+        padding: 0 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: var(--radius);
+        color: #edf6ff;
+        background: rgba(255, 255, 255, 0.06);
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+        font-weight: 720;
+        transition:
+          transform 0.22s ease,
+          border-color 0.22s ease,
+          background 0.22s ease,
+          box-shadow 0.22s ease;
+      }
+
+      .button:hover {
+        transform: translateY(-2px);
+        border-color: rgba(47, 231, 224, 0.4);
+        background: rgba(255, 255, 255, 0.085);
+      }
+
+      .button.primary {
+        color: #031114;
+        border-color: rgba(47, 231, 224, 0.4);
+        background: linear-gradient(135deg, var(--cyan), #a7f3d0 58%, var(--amber));
+        box-shadow:
+          0 14px 42px rgba(47, 231, 224, 0.22),
+          0 1px 0 rgba(255, 255, 255, 0.42) inset;
+      }
+
+      .button.small {
+        min-height: 38px;
+        padding: 0 12px;
+        font-size: 0.86rem;
+      }
+
+      .hero {
+        position: relative;
+        padding: 132px 0 88px;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 0.82fr) minmax(520px, 1.18fr);
+        gap: 34px;
+        align-items: center;
+      }
+
+      .hero-copy {
+        position: relative;
+        z-index: 3;
+      }
+
+      .eyebrow {
+        width: fit-content;
+        margin: 0 0 18px;
+        padding: 8px 11px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid rgba(47, 231, 224, 0.28);
+        border-radius: 999px;
+        color: #c8fffb;
+        background: rgba(47, 231, 224, 0.08);
+        box-shadow: 0 0 34px rgba(47, 231, 224, 0.08);
+        font-size: 0.84rem;
+        font-weight: 700;
+      }
+
+      .eyebrow::before {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--green);
+        box-shadow: 0 0 0 7px rgba(114, 242, 168, 0.12);
+        content: "";
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1,
+      h2,
+      .feature-panel h3,
+      .stage-card h3,
+      .cta-panel h2 {
+        text-wrap: balance;
+      }
+
+      h1 {
+        max-width: 760px;
+        margin-bottom: 22px;
+        font-size: clamp(3.55rem, 8.6vw, 8.8rem);
+        line-height: 0.88;
+        letter-spacing: 0;
+        font-weight: 900;
+      }
+
+      .gradient-text {
+        background: linear-gradient(90deg, #fff 0%, var(--cyan) 34%, #c4b5fd 62%, var(--pink) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .hero-lead {
+        max-width: 680px;
+        margin-bottom: 28px;
+        color: #bfcae0;
+        font-size: clamp(1.05rem, 2vw, 1.25rem);
+        line-height: 1.72;
+        text-wrap: pretty;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 26px;
+      }
+
+      .proof-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        max-width: 720px;
+      }
+
+      .proof {
+        min-height: 84px;
+        padding: 13px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: var(--radius);
+        background: rgba(255, 255, 255, 0.045);
+      }
+
+      .proof strong {
+        display: block;
+        color: #fff;
+        font-size: 1.15rem;
+      }
+
+      .proof span {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+
+      .hero-visual {
+        position: relative;
+        min-height: 720px;
+        perspective: 1800px;
+      }
+
+      .halo {
+        position: absolute;
+        inset: 2% 0 auto;
+        height: 520px;
+        pointer-events: none;
+        border-radius: 999px;
+        filter: blur(20px);
+        opacity: 0.72;
+        background:
+          radial-gradient(circle at 44% 48%, rgba(47, 231, 224, 0.28), transparent 32%),
+          radial-gradient(circle at 60% 22%, rgba(255, 122, 182, 0.18), transparent 32%),
+          radial-gradient(circle at 24% 74%, rgba(155, 124, 255, 0.18), transparent 30%);
+      }
+
+      .app-window {
+        position: relative;
+        z-index: 2;
+        min-height: 690px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: var(--radius);
+        overflow: hidden;
+        background: rgba(6, 9, 15, 0.88);
+        box-shadow:
+          var(--shadow),
+          0 0 0 1px rgba(47, 231, 224, 0.06) inset;
+        transform: rotateX(8deg) rotateY(-10deg) rotateZ(1deg);
+        transform-origin: center;
+        transition: transform 0.45s ease;
+      }
+
+      .hero-visual:hover .app-window {
+        transform: rotateX(3deg) rotateY(-4deg) rotateZ(0deg) translateY(-6px);
+      }
+
+      .window-top {
+        min-height: 48px;
+        padding: 0 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.025)),
+          #0c111b;
+      }
+
+      .traffic {
+        display: flex;
+        gap: 7px;
+      }
+
+      .traffic span {
+        width: 11px;
+        height: 11px;
+        border-radius: 999px;
+        background: var(--red);
+      }
+
+      .traffic span:nth-child(2) {
+        background: var(--amber);
+      }
+
+      .traffic span:nth-child(3) {
+        background: var(--green);
+      }
+
+      .path {
+        min-width: 0;
+        color: #d8e3f5;
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .live-pill {
+        padding: 5px 8px;
+        border: 1px solid rgba(114, 242, 168, 0.28);
+        border-radius: 999px;
+        color: #c7ffdf;
+        background: rgba(114, 242, 168, 0.08);
+        font-size: 0.76rem;
+        white-space: nowrap;
+      }
+
+      .workspace {
+        min-height: 642px;
+        display: grid;
+        grid-template-columns: 62px minmax(0, 1fr) 252px;
+        background:
+          linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+          #090d15;
+        background-size: 34px 34px;
+      }
+
+      .rail {
+        padding: 12px 9px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        border-right: 1px solid rgba(255, 255, 255, 0.09);
+        background: rgba(255, 255, 255, 0.035);
+      }
+
+      .tool {
+        width: 43px;
+        height: 43px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.11);
+        border-radius: var(--radius);
+        color: #c8d4e8;
+        background: rgba(255, 255, 255, 0.045);
+        font-family: var(--mono);
+        font-size: 0.76rem;
+      }
+
+      .tool.active {
+        color: #061014;
+        border-color: transparent;
+        background: linear-gradient(135deg, var(--cyan), var(--green));
+      }
+
+      .canvas {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .canvas-label {
+        position: absolute;
+        left: 18px;
+        top: 18px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 0.74rem;
+      }
+
+      .pulse {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--green);
+        box-shadow: 0 0 0 7px rgba(114, 242, 168, 0.12);
+      }
+
+      .connection {
+        position: absolute;
+        height: 2px;
+        border-radius: 999px;
+        opacity: 0.65;
+        background: linear-gradient(90deg, transparent, rgba(47, 231, 224, 0.76), transparent);
+        transform-origin: left center;
+      }
+
+      .connection.one {
+        left: 205px;
+        top: 186px;
+        width: 210px;
+        transform: rotate(12deg);
+      }
+
+      .connection.two {
+        left: 176px;
+        top: 372px;
+        width: 250px;
+        transform: rotate(-22deg);
+      }
+
+      .connection.three {
+        right: 68px;
+        top: 298px;
+        width: 210px;
+        transform: rotate(82deg);
+      }
+
+      .node {
+        position: absolute;
+        width: 236px;
+        min-height: 154px;
+        padding: 13px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: var(--radius);
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.035)),
+          rgba(8, 12, 19, 0.96);
+        box-shadow: 0 20px 54px rgba(0, 0, 0, 0.42);
+        text-align: left;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+        transform: translate(var(--dx, 0), var(--dy, 0));
+        transition:
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .node:active {
+        cursor: grabbing;
+      }
+
+      .node:hover,
+      .node.focused,
+      .node:focus-visible {
+        border-color: rgba(47, 231, 224, 0.54);
+        box-shadow:
+          0 0 0 1px rgba(47, 231, 224, 0.08),
+          0 24px 62px rgba(0, 0, 0, 0.55);
+      }
+
+      .node.agent {
+        left: 34px;
+        top: 78px;
+      }
+
+      .node.review {
+        right: 42px;
+        top: 128px;
+      }
+
+      .node.term {
+        left: 88px;
+        bottom: 86px;
+      }
+
+      .node.editor {
+        right: 30px;
+        bottom: 42px;
+        width: 278px;
+      }
+
+      .node-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+        color: #f3f8ff;
+        font-size: 0.78rem;
+        font-weight: 760;
+      }
+
+      .node-type {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .node-status {
+        color: var(--green);
+        font-size: 0.72rem;
+      }
+
+      pre {
+        margin: 0;
+        white-space: pre-wrap;
+        color: #c9d6ea;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        line-height: 1.68;
+      }
+
+      .code-add {
+        color: #9ff5bd;
+      }
+
+      .code-del {
+        color: #ff9cad;
+      }
+
+      .side {
+        padding: 14px;
+        border-left: 1px solid rgba(255, 255, 255, 0.09);
+        background: rgba(5, 8, 13, 0.78);
+      }
+
+      .side-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .side-title strong {
+        font-size: 0.88rem;
+      }
+
+      .mini-badge {
+        padding: 3px 7px;
+        border: 1px solid rgba(47, 231, 224, 0.25);
+        border-radius: 999px;
+        color: #bffffb;
+        background: rgba(47, 231, 224, 0.07);
+        font-size: 0.68rem;
+      }
+
+      .stack {
+        display: grid;
+        gap: 8px;
+      }
+
+      .stack-card {
+        padding: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: var(--radius);
+        background: rgba(255, 255, 255, 0.045);
+      }
+
+      .stack-card strong {
+        display: block;
+        color: #edf6ff;
+        font-size: 0.82rem;
+      }
+
+      .stack-card span {
+        display: block;
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 0.74rem;
+      }
+
+      .floating-card {
+        position: absolute;
+        z-index: 4;
+        width: 246px;
+        padding: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        border-radius: var(--radius);
+        background: rgba(9, 13, 21, 0.84);
+        box-shadow: 0 20px 70px rgba(0, 0, 0, 0.48);
+        backdrop-filter: blur(20px);
+      }
+
+      .floating-card.one {
+        left: -22px;
+        bottom: 52px;
+      }
+
+      .floating-card.two {
+        right: -18px;
+        top: 76px;
+      }
+
+      .floating-card strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 0.84rem;
+      }
+
+      .floating-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.78rem;
+        line-height: 1.55;
+      }
+
+      .ticker-wrap {
+        margin-top: 22px;
+        overflow: hidden;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.035);
+      }
+
+      .ticker {
+        display: flex;
+        width: max-content;
+        animation: marquee 32s linear infinite;
+      }
+
+      .ticker span {
+        padding: 13px 18px;
+        color: #dce7f6;
+        font-family: var(--mono);
+        font-size: 0.79rem;
+        white-space: nowrap;
+      }
+
+      @keyframes marquee {
+        from {
+          transform: translateX(0);
+        }
+
+        to {
+          transform: translateX(-50%);
+        }
+      }
+
+      section {
+        padding: 108px 0;
+      }
+
+      .section-head {
+        max-width: 860px;
+        margin: 0 auto 42px;
+        text-align: center;
+      }
+
+      .kicker {
+        margin-bottom: 10px;
+        color: var(--cyan);
+        font-size: 0.82rem;
+        font-weight: 820;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      h2 {
+        margin-bottom: 16px;
+        color: #fff;
+        font-size: clamp(2.2rem, 5.4vw, 5.2rem);
+        line-height: 0.98;
+        letter-spacing: 0;
+      }
+
+      .section-head p {
+        margin: 0 auto;
+        max-width: 720px;
+        color: var(--muted);
+        font-size: 1.06rem;
+        line-height: 1.72;
+        text-wrap: pretty;
+      }
+
+      .feature-layout {
+        display: grid;
+        grid-template-columns: 0.82fr 1.18fr;
+        gap: 16px;
+        align-items: stretch;
+      }
+
+      .feature-panel,
+      .feature-tile,
+      .comparison-card,
+      .pricing-card,
+      .faq-card,
+      .roadmap-card,
+      .ops-card,
+      .metric-card {
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: var(--radius);
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.028)),
+          rgba(8, 12, 19, 0.82);
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+        transition:
+          transform 0.24s ease,
+          border-color 0.24s ease,
+          box-shadow 0.24s ease,
+          background 0.24s ease;
+      }
+
+      .feature-panel {
+        min-height: 530px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+      }
+
+      .feature-panel h3 {
+        margin-bottom: 14px;
+        font-size: clamp(1.8rem, 4vw, 3.4rem);
+        line-height: 1;
+      }
+
+      .feature-panel p {
+        max-width: 450px;
+        color: var(--muted);
+        line-height: 1.72;
+      }
+
+      .command-demo {
+        margin-top: 28px;
+        padding: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: var(--radius);
+        background: #06090f;
+        font-family: var(--mono);
+        color: #cdd9eb;
+        font-size: 0.82rem;
+      }
+
+      .command-demo div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 9px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      }
+
+      .command-demo div:last-child {
+        border-bottom: 0;
+      }
+
+      .command-demo span {
+        color: var(--green);
+      }
+
+      .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .feature-tile {
+        min-height: 257px;
+        padding: 22px;
+        transition:
+          transform 0.22s ease,
+          border-color 0.22s ease,
+          background 0.22s ease;
+      }
+
+      .feature-tile:hover {
+        transform: translateY(-6px);
+        border-color: rgba(47, 231, 224, 0.38);
+        background:
+          linear-gradient(180deg, rgba(47, 231, 224, 0.11), rgba(255, 255, 255, 0.03)),
+          rgba(8, 12, 19, 0.82);
+      }
+
+      .tile-icon {
+        width: 42px;
+        height: 42px;
+        margin-bottom: 18px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(47, 231, 224, 0.28);
+        border-radius: var(--radius);
+        color: #041014;
+        background: linear-gradient(135deg, var(--cyan), #a7f3d0);
+        font-weight: 900;
+      }
+
+      .feature-tile h3 {
+        margin-bottom: 10px;
+        color: #fff;
+        font-size: 1.14rem;
+      }
+
+      .feature-tile p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.66;
+      }
+
+      .ops-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .ops-card {
+        min-height: 212px;
+        padding: 20px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .ops-card::after {
+        position: absolute;
+        inset: auto -28px -42px auto;
+        width: 130px;
+        height: 130px;
+        border-radius: 999px;
+        background: rgba(47, 231, 224, 0.1);
+        filter: blur(12px);
+        content: "";
+      }
+
+      .ops-card strong {
+        display: block;
+        margin-bottom: 10px;
+        color: #fff;
+        font-size: 1.02rem;
+      }
+
+      .ops-card p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.62;
+      }
+
+      .ops-card code {
+        display: inline-block;
+        margin-bottom: 14px;
+        color: var(--cyan);
+        font-family: var(--mono);
+        font-size: 0.8rem;
+      }
+
+      .switch-section {
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        background:
+          radial-gradient(circle at 50% 0%, rgba(47, 231, 224, 0.11), transparent 32rem),
+          rgba(255, 255, 255, 0.025);
+      }
+
+      .switcher {
+        display: grid;
+        grid-template-columns: 0.75fr 1.25fr;
+        gap: 18px;
+        align-items: stretch;
+      }
+
+      .switch-tabs {
+        display: grid;
+        gap: 8px;
+        align-content: start;
+      }
+
+      .tab-button {
+        width: 100%;
+        padding: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: var(--radius);
+        color: #d7e2f3;
+        background: rgba(255, 255, 255, 0.045);
+        text-align: left;
+        box-shadow: none;
+        transition:
+          border-color 0.22s ease,
+          background 0.22s ease,
+          transform 0.22s ease;
+      }
+
+      .tab-button:hover,
+      .tab-button.active,
+      .tab-button[aria-selected="true"] {
+        transform: translateX(4px);
+        border-color: rgba(47, 231, 224, 0.4);
+        background: rgba(47, 231, 224, 0.09);
+      }
+
+      .tab-button strong {
+        display: block;
+        color: #fff;
+        font-size: 1rem;
+      }
+
+      .tab-button span {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+
+      .stage-card {
+        min-height: 472px;
+        padding: 22px;
+        border: 1px solid rgba(255, 255, 255, 0.11);
+        border-radius: var(--radius);
+        background:
+          linear-gradient(135deg, rgba(47, 231, 224, 0.08), transparent 42%),
+          linear-gradient(225deg, rgba(255, 122, 182, 0.08), transparent 48%),
+          #070b12;
+      }
+
+      .stage-card h3 {
+        margin-bottom: 10px;
+        color: #fff;
+        font-size: clamp(1.8rem, 4vw, 3.4rem);
+        line-height: 1;
+      }
+
+      .stage-card p {
+        max-width: 660px;
+        margin-bottom: 22px;
+        color: var(--muted);
+        line-height: 1.72;
+      }
+
+      .stage-terminal {
+        min-height: 230px;
+        padding: 16px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: var(--radius);
+        background: #03060a;
+        color: #d3deef;
+        font-family: var(--mono);
+        font-size: 0.84rem;
+        line-height: 1.9;
+      }
+
+      .comparison {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .comparison-card {
+        min-height: 440px;
+        padding: 24px;
+      }
+
+      .comparison-card.bad {
+        border-color: rgba(255, 107, 125, 0.24);
+      }
+
+      .comparison-card.good {
+        border-color: rgba(47, 231, 224, 0.36);
+        background:
+          linear-gradient(180deg, rgba(47, 231, 224, 0.1), rgba(255, 255, 255, 0.03)),
+          rgba(8, 12, 19, 0.82);
+      }
+
+      .comparison-card:hover,
+      .pricing-card:hover,
+      .roadmap-card:hover,
+      .faq-card:hover,
+      .member-card:hover,
+      .community-copy:hover {
+        transform: translateY(-5px);
+        border-color: rgba(47, 231, 224, 0.28);
+        box-shadow:
+          0 24px 70px rgba(0, 0, 0, 0.28),
+          0 1px 0 rgba(255, 255, 255, 0.08) inset;
+      }
+
+      .comparison-card h3 {
+        margin-bottom: 20px;
+        color: #fff;
+        font-size: 1.34rem;
+      }
+
+      .check-list {
+        display: grid;
+        gap: 11px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .check-list li {
+        padding: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: var(--radius);
+        background: rgba(0, 0, 0, 0.16);
+        color: #d9e4f6;
+      }
+
+      .check-list strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #fff;
+      }
+
+      .check-list span {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .community-band {
+        display: grid;
+        grid-template-columns: 0.9fr 1.1fr;
+        gap: 18px;
+        align-items: stretch;
+      }
+
+      .community-copy {
+        min-height: 440px;
+        padding: 30px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border: 1px solid rgba(47, 231, 224, 0.25);
+        border-radius: var(--radius);
+        background:
+          linear-gradient(135deg, rgba(47, 231, 224, 0.12), transparent 52%),
+          rgba(255, 255, 255, 0.04);
+      }
+
+      .community-copy h2 {
+        max-width: 620px;
+      }
+
+      .community-copy p {
+        max-width: 610px;
+        color: #c4d0e3;
+        line-height: 1.72;
+      }
+
+      .member-card {
+        min-height: 440px;
+        padding: 22px;
+        display: grid;
+        align-content: space-between;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: var(--radius);
+        background:
+          radial-gradient(circle at 76% 14%, rgba(255, 122, 182, 0.14), transparent 18rem),
+          #080c13;
+      }
+
+      .member-pass {
+        padding: 22px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: var(--radius);
+        background:
+          linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.035)),
+          rgba(255, 255, 255, 0.035);
+      }
+
+      .member-pass-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 54px;
+      }
+
+      .member-pass strong {
+        display: block;
+        color: #fff;
+        font-size: 1.4rem;
+      }
+
+      .member-pass span {
+        color: var(--muted);
+      }
+
+      .qr {
+        width: 84px;
+        height: 84px;
+        border-radius: var(--radius);
+        background:
+          linear-gradient(90deg, #fff 10px, transparent 10px 18px, #fff 18px 25px, transparent 25px),
+          linear-gradient(#fff 10px, transparent 10px 18px, #fff 18px 25px, transparent 25px),
+          #111827;
+        background-size: 28px 28px;
+        opacity: 0.9;
+      }
+
+      .member-pass-bottom {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 18px;
+      }
+
+      .member-pass-bottom b {
+        display: block;
+        color: var(--cyan);
+        font-size: 2.1rem;
+        line-height: 1;
+      }
+
+      .timeline {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .roadmap-card {
+        min-height: 286px;
+        padding: 22px;
+      }
+
+      .roadmap-card strong {
+        display: block;
+        margin-bottom: 16px;
+        color: var(--cyan);
+        font-family: var(--mono);
+        font-size: 0.86rem;
+      }
+
+      .roadmap-card h3 {
+        margin-bottom: 14px;
+        color: #fff;
+        font-size: 1.24rem;
+      }
+
+      .roadmap-card ul {
+        display: grid;
+        gap: 9px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        color: #d7e2f3;
+      }
+
+      .roadmap-card li::before {
+        margin-right: 8px;
+        color: var(--amber);
+        content: ">";
+      }
+
+      .pricing {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .pricing-card {
+        min-height: 468px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .pricing-card.featured {
+        position: relative;
+        border-color: rgba(47, 231, 224, 0.42);
+        background:
+          linear-gradient(180deg, rgba(47, 231, 224, 0.13), rgba(255, 255, 255, 0.035)),
+          rgba(8, 12, 19, 0.82);
+        box-shadow:
+          0 28px 86px rgba(47, 231, 224, 0.08),
+          0 1px 0 rgba(255, 255, 255, 0.08) inset;
+      }
+
+      .pricing-card.featured::before {
+        position: absolute;
+        top: 18px;
+        right: 18px;
+        padding: 5px 8px;
+        border: 1px solid rgba(47, 231, 224, 0.28);
+        border-radius: 999px;
+        color: #c8fffb;
+        background: rgba(47, 231, 224, 0.08);
+        content: "Acesso ColmeIA";
+        font-size: 0.72rem;
+        font-weight: 800;
+      }
+
+      .plan-label {
+        width: fit-content;
+        margin-bottom: 18px;
+        padding: 5px 8px;
+        border: 1px solid rgba(255, 255, 255, 0.11);
+        border-radius: 999px;
+        color: #c8d6e8;
+        background: rgba(255, 255, 255, 0.055);
+        font-size: 0.76rem;
+      }
+
+      .pricing-card h3 {
+        margin-bottom: 8px;
+        color: #fff;
+        font-size: 1.34rem;
+      }
+
+      .pricing-card p {
+        color: var(--muted);
+        line-height: 1.62;
+      }
+
+      .price {
+        margin: 22px 0 6px;
+        color: #fff;
+        font-size: 3rem;
+        font-weight: 900;
+        line-height: 1;
+      }
+
+      .price small {
+        color: var(--muted);
+        font-size: 1rem;
+        font-weight: 600;
+      }
+
+      .pricing-card ul {
+        display: grid;
+        gap: 10px;
+        margin: 22px 0 0;
+        padding: 0;
+        list-style: none;
+        color: #d8e3f4;
+      }
+
+      .pricing-card li::before {
+        margin-right: 8px;
+        color: var(--green);
+        content: "+";
+      }
+
+      .pricing-card .button {
+        width: 100%;
+        margin-top: auto;
+      }
+
+      .faq-layout {
+        display: grid;
+        grid-template-columns: 0.85fr 1.15fr;
+        gap: 24px;
+      }
+
+      .faq-intro {
+        text-align: left;
+      }
+
+      .faq-intro p {
+        color: var(--muted);
+        line-height: 1.72;
+      }
+
+      .faq-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .faq-card {
+        overflow: hidden;
+      }
+
+      .faq-card summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 18px;
+        cursor: pointer;
+        color: #fff;
+        font-weight: 780;
+        list-style: none;
+      }
+
+      .faq-card summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq-card summary::after {
+        flex: 0 0 auto;
+        color: var(--cyan);
+        content: "+";
+        font-size: 1.2rem;
+        line-height: 1;
+        transition: transform 0.2s ease;
+      }
+
+      .faq-card[open] summary::after {
+        transform: rotate(45deg);
+      }
+
+      .faq-card p {
+        margin: 0;
+        padding: 0 18px 18px;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .final-cta {
+        padding-bottom: 120px;
+      }
+
+      .cta-panel {
+        min-height: 420px;
+        padding: 36px;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        border: 1px solid rgba(47, 231, 224, 0.24);
+        border-radius: var(--radius);
+        background:
+          radial-gradient(circle at 50% 0%, rgba(47, 231, 224, 0.23), transparent 24rem),
+          radial-gradient(circle at 18% 80%, rgba(255, 122, 182, 0.14), transparent 20rem),
+          #080c13;
+        text-align: center;
+      }
+
+      .cta-panel h2 {
+        max-width: 890px;
+      }
+
+      .cta-panel p {
+        max-width: 660px;
+        margin: 0 auto 26px;
+        color: #c6d2e5;
+        line-height: 1.72;
+      }
+
+      footer {
+        padding: 34px 0 46px;
+        border-top: 1px solid rgba(255, 255, 255, 0.09);
+      }
+
+      .footer-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        color: var(--muted);
+      }
+
+      .reveal {
+        opacity: 0;
+        transform: translateY(22px);
+        transition:
+          opacity 0.62s ease,
+          transform 0.62s ease;
+      }
+
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (max-width: 1180px) {
+        .hero-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-copy {
+          text-align: center;
+        }
+
+        .eyebrow {
+          margin-left: auto;
+          margin-right: auto;
+        }
+
+        .hero-actions,
+        .proof-row {
+          margin-left: auto;
+          margin-right: auto;
+          justify-content: center;
+        }
+
+        .hero-visual {
+          min-height: auto;
+        }
+
+        .app-window {
+          transform: none;
+        }
+
+        .hero-visual:hover .app-window {
+          transform: translateY(-4px);
+        }
+
+        .floating-card {
+          display: none;
+        }
+
+        .feature-layout,
+        .switcher,
+        .community-band,
+        .faq-layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 980px) {
+        .nav-links {
+          display: none;
+        }
+
+        .workspace {
+          grid-template-columns: 58px minmax(0, 1fr);
+        }
+
+        .side {
+          display: none;
+        }
+
+        .comparison,
+        .timeline,
+        .pricing,
+        .ops-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .pricing-card {
+          min-height: auto;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .container {
+          width: min(100% - 28px, 1240px);
+        }
+
+        .nav {
+          top: 10px;
+        }
+
+        .nav-inner {
+          min-height: 58px;
+        }
+
+        .nav-actions .button:not(.primary) {
+          display: none;
+        }
+
+        .hero {
+          padding-top: 104px;
+        }
+
+        h1 {
+          font-size: clamp(3rem, 16vw, 5.4rem);
+        }
+
+        .hero-lead {
+          font-size: 1rem;
+        }
+
+        .proof-row,
+        .feature-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .workspace {
+          display: block;
+          min-height: auto;
+        }
+
+        .rail {
+          flex-direction: row;
+          overflow-x: auto;
+          border-right: 0;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+        }
+
+        .canvas {
+          min-height: 760px;
+          padding: 58px 12px 14px;
+          display: grid;
+          gap: 12px;
+        }
+
+        .connection {
+          display: none;
+        }
+
+        .node {
+          position: relative;
+          inset: auto !important;
+          width: 100% !important;
+          min-height: 0;
+        }
+
+        .member-pass-top,
+        .member-pass-bottom,
+        .footer-inner {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        section {
+          padding: 78px 0;
+        }
+      }
+
+      @media (hover: none), (pointer: coarse) {
+        .cursor-glow {
+          display: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.001ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.001ms !important;
+        }
+
+        .cursor-glow {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="cursor-glow" aria-hidden="true"></div>
+
+    <nav class="nav" aria-label="Navegação principal">
+      <div class="nav-inner">
+        <a class="brand" href="#top" aria-label="Persona IA">
+          <span class="brand-mark">B</span>
+          <span>Persona IA</span>
+        </a>
+        <div class="nav-links">
+          <a href="#produto">Produto</a>
+          <a href="#operacao">Operação</a>
+          <a href="#fluxo">Fluxo</a>
+          <a href="#comunidade">ColmeIA</a>
+          <a href="#precos">Preços</a>
+        </div>
+        <div class="nav-actions">
+          <a class="button small" href="#demo">Demo</a>
+          <a class="button small primary" href="#precos">Entrar</a>
+        </div>
+      </div>
+    </nav>
+
+    <main id="top">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy reveal visible">
+            <div class="eyebrow">agent operating canvas para builders</div>
+            <h1>O cockpit visual para <span class="gradient-text">agentes IA.</span></h1>
+            <p class="hero-lead">
+              Um workspace dark para organizar Codex, Claude, Gemini, OpenRouter, terminais e editor de
+              código em um canvas vivo. Menos alt-tab. Mais contexto, ritmo e decisão.
+            </p>
+            <div class="hero-actions">
+              <a class="button primary" href="#precos">Garantir acesso</a>
+              <a class="button" href="#produto">Explorar produto</a>
+            </div>
+            <div class="proof-row" aria-label="Destaques">
+              <div class="proof">
+                <strong>10+ agentes</strong>
+                <span>em paralelo por workspace</span>
+              </div>
+              <div class="proof">
+                <strong>4 modos</strong>
+                <span>agent, terminal, editor e nota</span>
+              </div>
+              <div class="proof">
+                <strong>ColmeIA Free</strong>
+                <span>membros ativos sem mensalidade</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visual reveal visible" id="demo">
+            <div class="halo" aria-hidden="true"></div>
+            <div class="floating-card one">
+              <strong>Contexto compartilhado</strong>
+              <p>Cada agente entende objetivo, arquivos, logs e decisão anterior do workspace.</p>
+            </div>
+            <div class="floating-card two">
+              <strong>Provider router</strong>
+              <p>OpenAI para patch, Claude para review, Gemini para contexto longo e OpenRouter como fallback.</p>
+            </div>
+
+            <div class="app-window" aria-label="Preview do Persona IA">
+              <div class="window-top">
+                <div class="traffic" aria-hidden="true"><span></span><span></span><span></span></div>
+                <div class="path">~/brababa/workspaces/sprint-checkout.canvas</div>
+                <div class="live-pill">6 agents live</div>
+              </div>
+
+              <div class="workspace">
+                <aside class="rail" aria-label="Ferramentas">
+                  <div class="tool active">CV</div>
+                  <div class="tool">AI</div>
+                  <div class="tool">$</div>
+                  <div class="tool">{}</div>
+                  <div class="tool">DB</div>
+                  <div class="tool">PR</div>
+                </aside>
+
+                <div class="canvas">
+                  <div class="canvas-label"><span class="pulse"></span> checkout launch board - zoom 72%</div>
+                  <div class="connection one"></div>
+                  <div class="connection two"></div>
+                  <div class="connection three"></div>
+
+                  <article
+                    class="node agent focused"
+                    data-draggable
+                    tabindex="0"
+                    aria-label="Agente Codex em execução, bloco arrastável no canvas"
+                  >
+                    <div class="node-head">
+                      <span class="node-type"><span class="pulse"></span> Codex - GPT-5.5</span>
+                      <span class="node-status">patching</span>
+                    </div>
+                    <pre>&gt; refatorar billing
+mapear plano mensal
+editar pricing.tsx
+rodar suite checkout
+OK 4 arquivos prontos</pre>
+                  </article>
+
+                  <article
+                    class="node review"
+                    data-draggable
+                    tabindex="0"
+                    aria-label="Agente Claude revisando, bloco arrastável no canvas"
+                  >
+                    <div class="node-head">
+                      <span class="node-type"><span class="pulse"></span> Claude - reviewer</span>
+                      <span class="node-status">audit</span>
+                    </div>
+                    <pre>&gt; analisar risco mobile
+estado vazio ok
+cta duplicado removido
+2 pontos de acessibilidade</pre>
+                  </article>
+
+                  <article
+                    class="node term"
+                    data-draggable
+                    tabindex="0"
+                    aria-label="Terminal PowerShell ativo, bloco arrastável no canvas"
+                  >
+                    <div class="node-head">
+                      <span class="node-type">$ powershell</span>
+                      <span class="node-status">active</span>
+                    </div>
+                    <pre>pnpm build
+OK compiled
+pnpm test billing
+OK 18 passed
+git diff --stat</pre>
+                  </article>
+
+                  <article
+                    class="node editor"
+                    data-draggable
+                    tabindex="0"
+                    aria-label="Editor de código com diff, bloco arrastável no canvas"
+                  >
+                    <div class="node-head">
+                      <span class="node-type">{} editor - subscription.ts</span>
+                      <span class="node-status">diff</span>
+                    </div>
+                    <pre><span class="code-del">- access: "trial"</span>
+<span class="code-add">+ access: member ? "free" : "paid"</span>
+<span class="code-add">+ community: "ColmeIA"</span>
+  plan: "monthly"</pre>
+                  </article>
+                </div>
+
+                <aside class="side" aria-label="Painel lateral">
+                  <div class="side-title">
+                    <strong>Providers</strong>
+                    <span class="mini-badge">routing</span>
+                  </div>
+                  <div class="stack">
+                    <div class="stack-card"><strong>OpenAI</strong><span>patches, codex, embeddings</span></div>
+                    <div class="stack-card"><strong>Anthropic</strong><span>review e raciocínio</span></div>
+                    <div class="stack-card"><strong>Google</strong><span>contexto longo e docs</span></div>
+                    <div class="stack-card"><strong>OpenRouter</strong><span>fallback custo/latência</span></div>
+                  </div>
+
+                  <div class="side-title" style="margin-top: 22px">
+                    <strong>Run queue</strong>
+                    <span class="mini-badge">3/8</span>
+                  </div>
+                  <div class="stack">
+                    <div class="stack-card"><strong>PR review</strong><span>Claude assumiu</span></div>
+                    <div class="stack-card"><strong>API docs</strong><span>Gemini resumindo</span></div>
+                    <div class="stack-card"><strong>Stripe flow</strong><span>Codex patching</span></div>
+                  </div>
+                </aside>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ticker-wrap" aria-label="Eventos ao vivo">
+          <div class="ticker">
+            <span>codex.checkout: patch ready</span>
+            <span>claude.review: 2 risks found</span>
+            <span>terminal.api: pnpm test passed</span>
+            <span>gemini.docs: context compressed</span>
+            <span>openrouter.fallback: 310ms latency</span>
+            <span>brababa.template: saas-launch imported</span>
+            <span>codex.checkout: patch ready</span>
+            <span>claude.review: 2 risks found</span>
+            <span>terminal.api: pnpm test passed</span>
+            <span>gemini.docs: context compressed</span>
+            <span>openrouter.fallback: 310ms latency</span>
+            <span>brababa.template: saas-launch imported</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="produto">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="kicker">Produto</div>
+            <h2>Um ambiente feito para trabalho real com agentes.</h2>
+            <p>
+              A interface mostra o que importa: quem está trabalhando, qual arquivo mudou, qual comando
+              rodou, qual provedor foi usado e qual decisão vem agora.
+            </p>
+          </div>
+
+          <div class="feature-layout">
+            <article class="feature-panel reveal">
+              <div>
+                <div class="kicker">Agent control plane</div>
+                <h3>Delegue tarefas sem perder o volante.</h3>
+                <p>
+                  Crie agentes por objetivo, agrupe por feature e acompanhe terminal, diff e logs sem
+                  sair do canvas. O fluxo vira visual, auditável e repetível.
+                </p>
+              </div>
+              <div class="command-demo" aria-label="Comandos do produto">
+                <div><code>/spawn codex --task checkout</code><span>running</span></div>
+                <div><code>/route review --provider claude</code><span>assigned</span></div>
+                <div><code>/terminal api --watch tests</code><span>active</span></div>
+                <div><code>/publish template brababa/saas</code><span>ready</span></div>
+              </div>
+            </article>
+
+            <div class="feature-grid">
+              <article class="feature-tile reveal">
+                <div class="tile-icon">01</div>
+                <h3>Canvas interativo</h3>
+                <p>Tiles arrastáveis para agentes, terminais, notas, arquivos e checkpoints.</p>
+              </article>
+              <article class="feature-tile reveal">
+                <div class="tile-icon">02</div>
+                <h3>Multi terminais</h3>
+                <p>Sessões isoladas por tarefa, com histórico e estado próprio.</p>
+              </article>
+              <article class="feature-tile reveal">
+                <div class="tile-icon">03</div>
+                <h3>Editor tipo Cursor</h3>
+                <p>Abra arquivos, revise diff e peça ajustes no mesmo fluxo do agente.</p>
+              </article>
+              <article class="feature-tile reveal">
+                <div class="tile-icon">04</div>
+                <h3>Multi provedores</h3>
+                <p>Escolha o melhor modelo para patch, review, contexto longo ou automação.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="operacao">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="kicker">Operação</div>
+            <h2>Qualidade ultra também é clareza operacional.</h2>
+            <p>
+              A página agora comunica um produto completo: não só beleza, mas um jeito concreto de
+              organizar execução, revisão, memória e custos de IA.
+            </p>
+          </div>
+
+          <div class="ops-grid">
+            <article class="ops-card reveal">
+              <code>01 / context</code>
+              <strong>Memória por workspace</strong>
+              <p>Objetivos, arquivos, comandos e decisões ficam juntos para cada projeto.</p>
+            </article>
+            <article class="ops-card reveal">
+              <code>02 / routing</code>
+              <strong>Custo sob controle</strong>
+              <p>Escolha modelos por tarefa e use fallback quando latência ou preço pedirem.</p>
+            </article>
+            <article class="ops-card reveal">
+              <code>03 / review</code>
+              <strong>Diff antes do aceite</strong>
+              <p>O agente muda o código, mas você decide com contexto, testes e histórico.</p>
+            </article>
+            <article class="ops-card reveal">
+              <code>04 / templates</code>
+              <strong>Playbooks ColmeIA</strong>
+              <p>Fluxos reutilizáveis para SaaS, landing pages, bots, automações e APIs.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="switch-section" id="fluxo">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="kicker">Fluxo</div>
+            <h2>Quatro modos, um único mapa operacional.</h2>
+            <p>
+              Clique nos modos para ver como o workspace se comporta. A landing vende a experiência,
+              não apenas uma lista de recursos.
+            </p>
+          </div>
+
+          <div class="switcher reveal">
+            <div class="switch-tabs" role="tablist" aria-label="Modos do Persona IA">
+              <button
+                class="tab-button active"
+                type="button"
+                data-mode="canvas"
+                role="tab"
+                aria-selected="true"
+                aria-controls="mode-panel"
+              >
+                <strong>Canvas vivo</strong>
+                <span>Organização espacial para tarefas paralelas.</span>
+              </button>
+              <button
+                class="tab-button"
+                type="button"
+                data-mode="terminal"
+                role="tab"
+                aria-selected="false"
+                aria-controls="mode-panel"
+              >
+                <strong>Terminais em paralelo</strong>
+                <span>Build, teste, seed, deploy e agentes sem mistura.</span>
+              </button>
+              <button
+                class="tab-button"
+                type="button"
+                data-mode="editor"
+                role="tab"
+                aria-selected="false"
+                aria-controls="mode-panel"
+              >
+                <strong>Editor assistido</strong>
+                <span>Diffs revisáveis antes de aceitar o patch.</span>
+              </button>
+              <button
+                class="tab-button"
+                type="button"
+                data-mode="router"
+                role="tab"
+                aria-selected="false"
+                aria-controls="mode-panel"
+              >
+                <strong>Roteador de provedores</strong>
+                <span>Modelo certo para cada tipo de tarefa.</span>
+              </button>
+            </div>
+
+            <article class="stage-card" id="mode-panel" role="tabpanel" aria-live="polite">
+              <h3 id="mode-title">Canvas vivo para times de agentes.</h3>
+              <p id="mode-copy">
+                Cada tile tem um papel claro: agente, terminal, editor, nota ou decisão. Você enxerga
+                o trabalho paralelo sem transformar o desktop em caos.
+              </p>
+              <div class="stage-terminal" id="mode-terminal">
+                agent.codex.checkout - implementando plano mensal<br />
+                agent.claude.review - auditando UX mobile<br />
+                terminal.api - pnpm test --watch<br />
+                editor.subscription - diff aguardando aprovação
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="comparacao">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="kicker">Antes e depois</div>
+            <h2>Menos abas abertas. Mais comando sobre o sistema.</h2>
+            <p>
+              A promessa não é substituir seu stack. É conectar o que você já usa em uma experiência
+              onde cada agente tem contexto, responsabilidade e visibilidade.
+            </p>
+          </div>
+
+          <div class="comparison">
+            <article class="comparison-card bad reveal">
+              <h3>Hoje, usando CLIs soltas</h3>
+              <ul class="check-list">
+                <li><strong>Contexto espalhado</strong><span>Chat, editor, terminal, navegador e notas brigando pela sua atenção.</span></li>
+                <li><strong>Review cansativo</strong><span>Você precisa reconstruir a história do patch antes de decidir.</span></li>
+                <li><strong>Escolha de provedor no chute</strong><span>Cada modelo é bom em algo, mas o fluxo não ajuda a escolher.</span></li>
+                <li><strong>Conhecimento descartável</strong><span>O que funcionou hoje raramente vira template para amanhã.</span></li>
+              </ul>
+            </article>
+
+            <article class="comparison-card good reveal">
+              <h3>Com Persona IA</h3>
+              <ul class="check-list">
+                <li><strong>Mapa do trabalho</strong><span>Agentes, arquivos, terminais e decisões agrupados por objetivo.</span></li>
+                <li><strong>Diff com contexto</strong><span>Você vê quem alterou, por que alterou e qual teste provou a mudança.</span></li>
+                <li><strong>Roteamento inteligente</strong><span>OpenAI, Claude, Gemini e OpenRouter escolhidos por tipo de tarefa.</span></li>
+                <li><strong>Playbooks ColmeIA</strong><span>Templates de agentes compartilhados pela comunidade para projetos reais.</span></li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="switch-section" id="comunidade">
+        <div class="container community-band">
+          <article class="community-copy reveal">
+            <div>
+              <div class="kicker">Comunidade ColmeIA</div>
+              <h2>Membros entram de graça. O produto cresce com a comunidade.</h2>
+              <p>
+                Quem faz parte da ColmeIA ganha acesso gratuito aos recursos principais, templates
+                compartilhados, betas antecipados e espaço para construir playbooks de agentes junto
+                com outros builders.
+              </p>
+            </div>
+            <div class="hero-actions">
+              <a class="button primary" href="#precos">Validar meu acesso</a>
+              <a class="button" href="#roadmap">Ver roadmap</a>
+            </div>
+          </article>
+
+          <article class="member-card reveal">
+            <div class="member-pass">
+              <div class="member-pass-top">
+                <div>
+                  <strong>ColmeIA Founder Pass</strong>
+                  <span>acesso completo para membros ativos</span>
+                </div>
+                <div class="qr" aria-hidden="true"></div>
+              </div>
+              <div class="member-pass-bottom">
+                <div>
+                  <span>Status</span>
+                  <b>FREE</b>
+                </div>
+                <div>
+                  <span>Plano</span>
+                  <b>PRO</b>
+                </div>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="stack-card"><strong>Templates da comunidade</strong><span>SaaS, landing pages, bots, automações e APIs.</span></div>
+              <div class="stack-card"><strong>Beta antecipado</strong><span>Novos modos de agente chegam primeiro para membros.</span></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="roadmap">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="kicker">Roadmap</div>
+            <h2>Uma evolução pensada para produto de verdade.</h2>
+            <p>
+              O foco inicial é entregar uma experiência local forte. Depois entram times, automações
+              de PR, marketplace de templates e memória compartilhada.
+            </p>
+          </div>
+
+          <div class="timeline">
+            <article class="roadmap-card reveal">
+              <strong>PHASE 01 - BETA</strong>
+              <h3>Workspace local</h3>
+              <ul>
+                <li>Canvas com tiles arrastáveis</li>
+                <li>Multi terminal por projeto</li>
+                <li>Editor com diff</li>
+                <li>Acesso ColmeIA gratuito</li>
+              </ul>
+            </article>
+            <article class="roadmap-card reveal">
+              <strong>PHASE 02 - LAUNCH</strong>
+              <h3>Assinatura mensal</h3>
+              <ul>
+                <li>Workspaces ilimitados</li>
+                <li>Roteamento de provedores</li>
+                <li>Templates compartilháveis</li>
+                <li>Histórico por tarefa</li>
+              </ul>
+            </article>
+            <article class="roadmap-card reveal">
+              <strong>PHASE 03 - TEAMS</strong>
+              <h3>Operação em escala</h3>
+              <ul>
+                <li>Times e permissões</li>
+                <li>Automação de PR</li>
+                <li>Memória de projeto</li>
+                <li>Marketplace ColmeIA</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="precos">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="kicker">Preços</div>
+            <h2>Simples para vender. Generoso para a comunidade.</h2>
+            <p>
+              Uma oferta clara: membros ColmeIA entram de graça, builders independentes assinam
+              mensalmente e times podem escalar quando o produto amadurecer.
+            </p>
+          </div>
+
+          <div class="pricing">
+            <article class="pricing-card reveal">
+              <span class="plan-label">Starter</span>
+              <h3>Explorar</h3>
+              <p>Para testar o fluxo e entender como o canvas organiza agentes.</p>
+              <div class="price">R$0 <small>/mês</small></div>
+              <ul>
+                <li>1 workspace</li>
+                <li>2 agentes simultâneos</li>
+                <li>1 terminal ativo</li>
+                <li>Preview do editor</li>
+              </ul>
+              <a class="button" href="mailto:contato@brababa.com?subject=Persona%20IA%20Starter">Entrar na lista</a>
+            </article>
+
+            <article class="pricing-card featured reveal">
+              <span class="plan-label">Membros ColmeIA</span>
+              <h3>Comunidade</h3>
+              <p>Acesso gratuito para membros ativos da comunidade ColmeIA.</p>
+              <div class="price">R$0 <small>/mês</small></div>
+              <ul>
+                <li>Canvas completo</li>
+                <li>Multi terminais</li>
+                <li>Editor de código</li>
+                <li>Templates da comunidade</li>
+                <li>Betas antecipados</li>
+              </ul>
+              <a class="button primary" href="mailto:contato@brababa.com?subject=Acesso%20ColmeIA%20Agents">Pedir acesso</a>
+            </article>
+
+            <article class="pricing-card reveal">
+              <span class="plan-label">Assinatura</span>
+              <h3>Pro Builder</h3>
+              <p>Para quem quer usar múltiplos agentes no dia a dia em projetos reais.</p>
+              <div class="price">R$49 <small>/mês</small></div>
+              <ul>
+                <li>Workspaces ilimitados</li>
+                <li>Agentes e terminais em paralelo</li>
+                <li>Multi provedores</li>
+                <li>Histórico por projeto</li>
+                <li>Suporte prioritário</li>
+              </ul>
+              <a class="button" href="mailto:contato@brababa.com?subject=Assinatura%20Persona%20IA">Assinar mensal</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq">
+        <div class="container faq-layout">
+          <div class="faq-intro reveal">
+            <div class="kicker">FAQ</div>
+            <h2>Sem mistério.</h2>
+            <p>
+              Uma landing ultra também precisa ser direta. Aqui estão as respostas que ajudam a vender
+              sem exagerar promessa.
+            </p>
+          </div>
+
+          <div class="faq-list reveal">
+            <details class="faq-card" open>
+              <summary>Isso substitui Cursor, Codex CLI ou Claude Code?</summary>
+              <p>Não precisa substituir. O objetivo é coordenar essas ferramentas em um workspace visual com contexto compartilhado.</p>
+            </details>
+            <details class="faq-card">
+              <summary>O acesso ColmeIA é realmente gratuito?</summary>
+              <p>Sim. Membros ativos da comunidade ColmeIA entram no plano Comunidade sem mensalidade enquanto o acesso estiver válido.</p>
+            </details>
+            <details class="faq-card">
+              <summary>Quais provedores entram primeiro?</summary>
+              <p>OpenAI, Anthropic, Google, OpenRouter e agentes CLI locais aparecem como o foco inicial do produto.</p>
+            </details>
+            <details class="faq-card">
+              <summary>Dá para usar em projeto real?</summary>
+              <p>Sim. A proposta é justamente organizar tarefas reais: testes, diffs, logs, PRs, documentação e automações.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="final-cta">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <div class="kicker">Produto grande, promessa clara</div>
+              <h2>Monte seu time de agentes e veja tudo acontecer no canvas.</h2>
+              <p>
+                Uma landing dark, densa, interativa e pronta para comunicar valor: múltiplos agentes,
+                terminais, editor de código e provedores em um único cockpit.
+              </p>
+              <div class="hero-actions" style="justify-content: center">
+                <a class="button primary" href="#precos">Entrar na lista</a>
+                <a class="button" href="#top">Voltar ao topo</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-inner">
+        <a class="brand" href="#top">
+          <span class="brand-mark">B</span>
+          <span>Persona IA</span>
+        </a>
+        <span>Canvas, terminais e código para múltiplos agentes.</span>
+      </div>
+    </footer>
+
+    <script>
+      const modeContent = {
+        canvas: {
+          title: "Canvas vivo para times de agentes.",
+          copy:
+            "Cada tile tem um papel claro: agente, terminal, editor, nota ou decisão. Você enxerga o trabalho paralelo sem transformar o desktop em caos.",
+          terminal:
+            "agent.codex.checkout - implementando plano mensal<br>agent.claude.review - auditando UX mobile<br>terminal.api - pnpm test --watch<br>editor.subscription - diff aguardando aprovação",
+        },
+        terminal: {
+          title: "Terminais paralelos com contexto preservado.",
+          copy:
+            "Rode testes, builds, seeds e scripts em sessões separadas. Cada terminal pertence a uma tarefa e fica visível no mapa.",
+          terminal:
+            "$ pnpm build<br>OK compiled successfully<br>$ pnpm test billing<br>OK 18 passed - 0 failed<br>$ git diff --stat<br>4 files changed, 182 insertions",
+        },
+        editor: {
+          title: "Editor assistido para revisar antes de aceitar.",
+          copy:
+            "Abra o arquivo certo, veja o diff, peça ajustes e aceite mudanças sabendo qual agente mexeu em cada parte.",
+          terminal:
+            "- access: trial<br>+ access: member ? free : paid<br>+ community: ColmeIA<br>OK lint<br>OK tests",
+        },
+        router: {
+          title: "Roteador de provedores por tipo de tarefa.",
+          copy:
+            "Use OpenAI para patch, Claude para revisão, Gemini para contexto longo e OpenRouter como fallback de custo e latência.",
+          terminal:
+            "route(patch.checkout) -> OpenAI / Codex<br>route(review.mobile) -> Anthropic / Claude<br>route(context.docs) -> Google / Gemini<br>fallback(cost) -> OpenRouter",
+        },
+      };
+
+      const modeButtons = [...document.querySelectorAll("[data-mode]")];
+      const modeTitle = document.querySelector("#mode-title");
+      const modeCopy = document.querySelector("#mode-copy");
+      const modeTerminal = document.querySelector("#mode-terminal");
+
+      function activateMode(button, shouldFocus = false) {
+        modeButtons.forEach((item) => {
+          const isSelected = item === button;
+          item.classList.toggle("active", isSelected);
+          item.setAttribute("aria-selected", String(isSelected));
+          item.tabIndex = isSelected ? 0 : -1;
+        });
+
+        const mode = modeContent[button.dataset.mode];
+        modeTitle.textContent = mode.title;
+        modeCopy.textContent = mode.copy;
+        modeTerminal.innerHTML = mode.terminal;
+
+        if (shouldFocus) {
+          button.focus();
+        }
+      }
+
+      modeButtons.forEach((button, index) => {
+        button.addEventListener("click", () => activateMode(button));
+        button.addEventListener("keydown", (event) => {
+          const lastIndex = modeButtons.length - 1;
+          let nextIndex = index;
+
+          if (event.key === "ArrowRight" || event.key === "ArrowDown") nextIndex = index === lastIndex ? 0 : index + 1;
+          if (event.key === "ArrowLeft" || event.key === "ArrowUp") nextIndex = index === 0 ? lastIndex : index - 1;
+          if (event.key === "Home") nextIndex = 0;
+          if (event.key === "End") nextIndex = lastIndex;
+
+          if (nextIndex !== index) {
+            event.preventDefault();
+            activateMode(modeButtons[nextIndex], true);
+          }
+        });
+      });
+      if (modeButtons.length) {
+        activateMode(modeButtons[0]);
+      }
+
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+              }
+            });
+          },
+          { threshold: 0.14 },
+        );
+
+        document.querySelectorAll(".reveal").forEach((item) => observer.observe(item));
+      } else {
+        document.querySelectorAll(".reveal").forEach((item) => item.classList.add("visible"));
+      }
+
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+      const glow = document.querySelector(".cursor-glow");
+      let glowFrame = 0;
+      let glowX = 0;
+      let glowY = 0;
+
+      if (glow && finePointer.matches && !reducedMotion.matches) {
+        window.addEventListener("pointermove", (event) => {
+          glowX = event.clientX - 180;
+          glowY = event.clientY - 180;
+
+          if (glowFrame) return;
+          glowFrame = requestAnimationFrame(() => {
+            glow.style.transform = `translate(${glowX}px, ${glowY}px)`;
+            glowFrame = 0;
+          });
+        });
+      }
+
+      function clampOffset(node, nextX, nextY, currentX, currentY) {
+        const canvas = node.closest(".canvas");
+        if (!canvas) return { x: nextX, y: nextY };
+
+        const nodeRect = node.getBoundingClientRect();
+        const canvasRect = canvas.getBoundingClientRect();
+
+        return {
+          x: Math.min(Math.max(nextX, currentX + canvasRect.left - nodeRect.left), currentX + canvasRect.right - nodeRect.right),
+          y: Math.min(Math.max(nextY, currentY + canvasRect.top - nodeRect.top), currentY + canvasRect.bottom - nodeRect.bottom),
+        };
+      }
+
+      function setNodeOffset(node, x, y) {
+        node.style.setProperty("--dx", `${x}px`);
+        node.style.setProperty("--dy", `${y}px`);
+      }
+
+      let topZ = 10;
+      document.querySelectorAll("[data-draggable]").forEach((node) => {
+        let dragging = false;
+        let originX = 0;
+        let originY = 0;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        node.addEventListener("pointerdown", (event) => {
+          dragging = true;
+          node.setPointerCapture(event.pointerId);
+          node.style.zIndex = String(++topZ);
+          originX = event.clientX - offsetX;
+          originY = event.clientY - offsetY;
+          document.querySelectorAll("[data-draggable]").forEach((item) => item.classList.remove("focused"));
+          node.classList.add("focused");
+        });
+
+        node.addEventListener("pointermove", (event) => {
+          if (!dragging) return;
+          const nextX = event.clientX - originX;
+          const nextY = event.clientY - originY;
+          const clamped = clampOffset(node, nextX, nextY, offsetX, offsetY);
+          offsetX = clamped.x;
+          offsetY = clamped.y;
+          setNodeOffset(node, offsetX, offsetY);
+        });
+
+        node.addEventListener("pointerup", () => {
+          dragging = false;
+        });
+
+        node.addEventListener("pointercancel", () => {
+          dragging = false;
+        });
+
+        node.addEventListener("keydown", (event) => {
+          const step = event.shiftKey ? 32 : 12;
+          let nextX = offsetX;
+          let nextY = offsetY;
+
+          if (event.key === "ArrowRight") nextX += step;
+          if (event.key === "ArrowLeft") nextX -= step;
+          if (event.key === "ArrowDown") nextY += step;
+          if (event.key === "ArrowUp") nextY -= step;
+
+          if (nextX !== offsetX || nextY !== offsetY) {
+            event.preventDefault();
+            node.style.zIndex = String(++topZ);
+            document.querySelectorAll("[data-draggable]").forEach((item) => item.classList.remove("focused"));
+            node.classList.add("focused");
+            const clamped = clampOffset(node, nextX, nextY, offsetX, offsetY);
+            offsetX = clamped.x;
+            offsetY = clamped.y;
+            setNodeOffset(node, offsetX, offsetY);
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
